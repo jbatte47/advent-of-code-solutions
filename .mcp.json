@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "wizzleby": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/wizzleby-mcp/index.mjs"]
+    }
+  }
+}

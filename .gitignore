@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+*.log
+!data/.gitkeep
+*/data/*.txt
+**/runs/
+.wizzleby/runtime/
+agent_data/
+.clj-kondo/
+.cpcache
+.cache

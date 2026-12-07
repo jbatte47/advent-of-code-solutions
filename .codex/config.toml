@@ -1,0 +1,7 @@
+[mcp_servers.wizzleby]
+command = "/Users/johnbatte/.nvm/versions/node/v24.13.0/bin/node"
+args = ["tools/wizzleby-mcp/index.mjs"]
+cwd = "/Users/johnbatte/Documents/code/github/jbatte47/advent-of-code-solutions"
+startup_timeout_sec = 10
+tool_timeout_sec = 60
+required = true

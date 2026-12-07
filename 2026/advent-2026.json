@@ -1,0 +1,11 @@
+{
+  "year": 2026,
+  "language": "clojure",
+  "entrypoint": "clojure -M:run",
+  "skills": [
+    "wizzleby",
+    "frontend-design",
+    "react-best-practices",
+    "verify-before-complete"
+  ]
+}

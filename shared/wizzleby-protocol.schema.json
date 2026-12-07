@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://advent-of-code.local/schemas/wizzleby-protocol.schema.json",
+  "title": "Wizzleby tool arguments",
+  "description": "Provider-neutral argument schemas for the local Wizzleby MCP bridge.",
+  "$defs": {
+    "set_expression": {
+      "title": "set_expression",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "type": "string",
+          "enum": ["welcoming", "contemplative", "inquisitive", "conspiratorial", "scrutinizing", "celebratory", "reassuring", "withholding"]
+        },
+        "intensity": {
+          "type": "string",
+          "enum": ["subtle", "pronounced"],
+          "default": "subtle"
+        }
+      },
+      "required": ["expression"]
+    },
+    "get_advent_context": {
+      "title": "get_advent_context",
+      "type": "object",
+      "description": "Retrieve the active Advent of Code position, recent attempt summaries, and full details for the latest attempts in the active year.",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "update_advent_context": {
+      "title": "update_advent_context",
+      "type": "object",
+      "description": "Persist the active Advent of Code year, day, and/or part after confirmed progress. Changing year resets omitted day and part to 1.",
+      "properties": {
+        "year": { "type": "integer", "minimum": 2015, "maximum": 9999 },
+        "day": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "part": { "type": "integer", "enum": [1, 2] }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "record_advent_star": {
+      "title": "record_advent_star",
+      "type": "object",
+      "description": "Record a star only after the developer confirms that Advent of Code awarded it. This does not change the active puzzle context.",
+      "properties": {
+        "year": { "type": "integer", "minimum": 2015, "maximum": 9999 },
+        "day": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "part": { "type": "integer", "enum": [1, 2] }
+      },
+      "required": ["day", "part"],
+      "additionalProperties": false
+    }
+  }
+}
