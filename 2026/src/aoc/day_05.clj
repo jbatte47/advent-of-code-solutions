@@ -29,20 +29,20 @@
 (defn parse-buttons [input]
   (concat
    (->> (re-seq #"\[([^\]]*)\]" input)
-       (map second)
-       (map (fn [instruction]
-              (case instruction
-                "oct" oct
-                "bksp" bksp
-                (let [nums (re-seq #"\d+" instruction)
-                      first-num (first nums)
-                      is-swap (boolean (re-find #"->" instruction))]
-                  (if is-swap
-                    (swap first-num (last nums))
-                    (case (first instruction)
-                      \* (mult first-num)
-                      \/ (div first-num)
-                      (append first-num))))))))
+        (map second)
+        (map (fn [instruction]
+               (case instruction
+                 "oct" oct
+                 "bksp" bksp
+                 (let [nums (re-seq #"\d+" instruction)
+                       first-num (first nums)
+                       is-swap (boolean (re-find #"->" instruction))]
+                   (if is-swap
+                     (swap first-num (last nums))
+                     (case (first instruction)
+                       \* (mult first-num)
+                       \/ (div first-num)
+                       (append first-num))))))))
    [no-press]))
 
 (defn part-1 [raw-input]
@@ -58,4 +58,19 @@
          (reduce +))))
 
 (defn part-2 [raw-input]
-  "not implemented")
+  (let [buttons (parse-buttons raw-input)]
+    (reduce + (loop [frontier #{0}
+                     seen #{0}]
+                (if (empty? frontier)
+                  seen
+                  (let [next-frontier
+                        (into #{}
+                              (for [value frontier
+                                    button buttons
+                                    :let [candidate (button value)
+                                          next-value (if (<= candidate 9999)
+                                                       candidate
+                                                       value)]
+                                    :when (not (contains? seen next-value))]
+                                next-value))]
+                    (recur next-frontier (into seen next-frontier))))))))
