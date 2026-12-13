@@ -6,6 +6,8 @@ coverage/
 !data/.gitkeep
 */data/*.txt
 **/runs/
+!src/app/api/years/**/runs/
+!src/app/api/years/**/runs/**
 .wizzleby/runtime/
 agent_data/
 .clj-kondo/

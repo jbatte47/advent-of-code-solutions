@@ -2,6 +2,10 @@
   "year": 2026,
   "language": "clojure",
   "entrypoint": "clojure -M:run",
+  "tests": {
+    "targetPattern": "test/aoc/day_{day2}_test.clj",
+    "command": "clojure -M:test {day2}"
+  },
   "skills": [
     "wizzleby",
     "frontend-design",

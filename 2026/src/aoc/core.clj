@@ -3,6 +3,7 @@
             [aoc.day-02 :as day-02]
             [aoc.day-03 :as day-03]
             [aoc.day-04 :as day-04]
+            [aoc.day-05 :as day-05]
             [clojure.java.io :as io]))
 
 (defn- parse-args [args]
@@ -18,6 +19,8 @@
     ["3" "2"] (day-03/part-2 raw-input)
     ["4" "1"] (day-04/part-1 raw-input)
     ["4" "2"] (day-04/part-2 raw-input)
+    ["5" "1"] (day-05/part-1 raw-input)
+    ["5" "2"] (day-05/part-2 raw-input)
     (throw (ex-info (str "No solution configured for day " day ", part " part)
                     {:day day :part part}))))
 
@@ -32,4 +35,4 @@
         (binding [*out* *err*]
           (println (str "Input file not found: " input)))
         (System/exit 2))
-      (print (solve day part (slurp file))))))
+      (prn (solve day part (slurp file))))))

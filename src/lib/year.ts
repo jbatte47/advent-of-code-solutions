@@ -6,6 +6,10 @@ export type YearConfig = {
   language: string;
   entrypoint: string;
   skills: string[];
+  tests?: {
+    targetPattern: string;
+    command: string;
+  };
 };
 
 export type Dataset = {
@@ -33,6 +37,13 @@ export async function readYearConfig(year: string): Promise<YearConfig> {
   const config = JSON.parse(await fs.readFile(configPath, "utf8")) as YearConfig;
   if (config.year !== Number(year) || !config.language || !config.entrypoint) {
     throw new Error("Invalid year configuration");
+  }
+  if (config.tests !== undefined && (!config.tests || typeof config.tests !== "object" || Array.isArray(config.tests) ||
+    typeof config.tests.targetPattern !== "string" || !config.tests.targetPattern.trim() ||
+    typeof config.tests.command !== "string" || !config.tests.command.trim() ||
+    !/\{day2?\}/.test(config.tests.targetPattern)
+  )) {
+    throw new Error("Invalid test configuration. Provide a test target pattern with {day} or {day2}, and a command.");
   }
   return config;
 }

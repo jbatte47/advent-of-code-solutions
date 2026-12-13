@@ -1,77 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
-import { spawn, type ChildProcess } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import type { AttemptRecord, AttemptStatus } from "@/lib/attempts";
 import { saveAttempt } from "@/lib/attempt-store";
+import { commandWords, runSubprocess } from "@/lib/subprocess";
 import { datasetDirectory, isDatasetFilename, readYearConfig } from "@/lib/year";
 
 export const runtime = "nodejs";
 export const maxDuration = 130;
-
-function commandWords(command: string): string[] {
-  const words = command.match(/(?:[^\s"']+|"[^\"]*"|'[^']*')+/g) ?? [];
-  return words.map((word) => word.replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/, (_match, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted));
-}
-
-type ProcessResult = {
-  stdout: string;
-  stderr: string;
-  exitCode: number | null;
-  signal: string | null;
-  timedOut: boolean;
-  spawnError?: string;
-};
-
-function runProcess(executable: string, args: string[], cwd: string): Promise<ProcessResult> {
-  return new Promise((resolve) => {
-    let child: ChildProcess;
-    try {
-      child = spawn(executable, args, {
-        cwd,
-        shell: false,
-        windowsHide: true,
-        env: { ...process.env, FORCE_COLOR: "0" },
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to start the solution process.";
-      resolve({ stdout: "", stderr: `[Harness] ${message}\n`, exitCode: null, signal: null, timedOut: false, spawnError: message });
-      return;
-    }
-
-    let stdout = "";
-    let stderr = "";
-    let timedOut = false;
-    let spawnError: string | undefined;
-    let settled = false;
-    let forceKill: NodeJS.Timeout | undefined;
-    const finish = (exitCode: number | null, signal: NodeJS.Signals | null = null) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      if (forceKill) clearTimeout(forceKill);
-      resolve({ stdout, stderr, exitCode, signal, timedOut, spawnError });
-    };
-    const timeout = setTimeout(() => {
-      timedOut = true;
-      child.kill("SIGTERM");
-      forceKill = setTimeout(() => child.kill("SIGKILL"), 2_000);
-      forceKill.unref();
-      stderr += "\n[Harness] Process exceeded the 120 second time limit.\n";
-    }, 120_000);
-    timeout.unref();
-
-    child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
-    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
-    child.on("error", (error) => {
-      spawnError = error.message;
-      stderr += `[Harness] ${error.message}\n`;
-      finish(null);
-    });
-    child.on("close", (code, signal) => finish(code, signal));
-  });
-}
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ year: string }> }) {
   const { year } = await params;
@@ -104,7 +41,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const input = await fs.readFile(inputPath);
     const started = new Date();
     const args = [...words.slice(1), "--day", String(day), "--part", String(part), "--input", inputPath];
-    const result = await runProcess(words[0], args, workingDirectory);
+    const result = await runSubprocess(words[0], args, workingDirectory);
     const completed = new Date();
     const status: AttemptStatus = result.spawnError ? "spawn_error" : result.timedOut ? "timed_out" : result.exitCode === 0 ? "completed" : "failed";
     const attempt: AttemptRecord = {

@@ -1,2 +1,4 @@
 {:paths ["src"]
- :aliases {:run {:main-opts ["-m" "aoc.core"]}}}
+ :aliases {:run {:main-opts ["-m" "aoc.core"]}
+           :test {:extra-paths ["test"]
+                  :main-opts ["-m" "aoc.test-runner"]}}}

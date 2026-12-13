@@ -36,7 +36,7 @@ export async function saveAttempt(attempt: AttemptRecord, inputSnapshot: Buffer)
   }
 }
 
-export async function listAttempts(year: string, limit: number): Promise<AttemptSummary[]> {
+export async function listAttempts(year: string, limit = Number.POSITIVE_INFINITY): Promise<AttemptSummary[]> {
   const directory = attemptsDirectory(year);
   await fs.mkdir(directory, { recursive: true });
   const entries = await fs.readdir(directory, { withFileTypes: true });
